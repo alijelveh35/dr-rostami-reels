@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>چک‌لیست تولید ریلزهای دکتر میترا رستمی | Care Beyond Beauty</title>
+    <!-- اسکریپت رسمی مینی‌اپ تلگرام (برای هماهنگی رنگ هدر و تمام‌صفحه شدن در تلگرام) -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <!-- لود فونت وزیرمتن از گوگل فونتس -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- لود تیلویند CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            dark: '#294A3C',     // سبز تیره اصلی
+                            soft: '#A8B9A7',     // سبز ملایم
+                            cream: '#F3EFE6',    // پس‌زمینه کرم گرم
+                            beige: '#D8C9B7',    // بژ
+                            charcoal: '#343A36', // متن ذغالی
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* تنظیمات سفارشی برای حس Quiet Elegance */
+        body {
+            background-color: #F3EFE6;
+            color: #343A36;
+            font-family: 'Vazirmatn', Tahoma, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* انیمیشن نرم برای تیک خوردن چک‌باکس */
+        .custom-checkbox {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .custom-checkbox svg {
+            transform: scale(0);
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .checked .custom-checkbox {
+            background-color: #294A3C;
+            border-color: #294A3C;
+        }
+        .checked .custom-checkbox svg {
+            transform: scale(1);
+        }
+        .checked .item-title {
+            text-decoration: line-through;
+            color: rgba(52, 58, 54, 0.45);
+        }
+
+        /* مخفی کردن اسکرول‌بار افقی تب‌ها در موبایل */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* استایل اسکرول‌بار داخل مودال سناریو */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #F3EFE6;
+            border-radius: 8px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #A8B9A7;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-16 selection:bg-[#294A3C] selection:text-[#F3EFE6]">
+
+    <!-- هدر اصلی برند -->
+    <header class="bg-[#294A3C] text-[#F3EFE6] shadow-md sticky top-0 z-30 border-b border-[#A8B9A7]/20">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 py-4 sm:py-5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#A8B9A7] inline-block"></span>
+                        <h1 class="text-lg sm:text-xl font-bold tracking-tight">چک‌لیست تولید ریلزهای دکتر میترا رستمی</h1>
+                    </div>
+                    <p class="text-xs sm:text-sm text-[#D8C9B7] tracking-widest uppercase mt-1 font-light" dir="ltr" style="text-align: right;">
+                        Care Beyond Beauty
+                    </p>
+                </div>
+
+                <!-- آمار زنده و درصد پیشرفت -->
+                <div class="flex items-center justify-between sm:justify-end gap-4 bg-[#1f392e] px-3.5 py-2 rounded-xl border border-[#A8B9A7]/20">
+                    <div class="text-right">
+                        <span class="text-xs text-[#A8B9A7] block">پیشرفت تولید</span>
+                        <span id="progress-count" class="text-sm font-bold text-[#F3EFE6]">۰ از ۲۱ ریلز</span>
+                    </div>
+                    <div class="w-12 h-12 rounded-full border-2 border-[#A8B9A7]/40 flex items-center justify-center bg-[#294A3C]">
+                        <span id="progress-percent" class="text-sm font-extrabold text-[#D8C9B7]">۰٪</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- نوار پیشرفت خطی (Progress Bar) -->
+            <div class="w-full bg-[#1a3027] h-2 rounded-full mt-3.5 overflow-hidden">
+                <div id="progress-bar" class="bg-gradient-to-l from-[#D8C9B7] to-[#A8B9A7] h-full rounded-full transition-all duration-500 ease-out" style="width: 0%;"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- بخش کنترل‌ها: جستجو، فیلترها و دکمه‌های عملیاتی -->
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 pt-5">
+        
+        <!-- نوار جستجو و دکمه‌های افزودن / ریست -->
+        <div class="flex flex-col sm:flex-row gap-3 mb-4">
+            <div class="relative flex-1">
+                <input 
+                    type="text" 
+                    id="search-input" 
+                    placeholder="جستجو در عنوان یا توضیحات ریلز (مثلاً: کامپوزیت، آینه، لثه)..." 
+                    class="w-full bg-white/90 border border-[#D8C9B7] focus:border-[#294A3C] focus:ring-2 focus:ring-[#294A3C]/15 rounded-xl py-2.5 pr-10 pl-4 text-sm text-[#343A36] placeholder-[#343A36]/50 outline-none transition"
+                >
+                <svg class="w-4 h-4 text-[#294A3C]/60 absolute right-3.5 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+            </div>
+            
+            <div class="flex items-center gap-2 shrink-0">
+                <button 
+                    onclick="openAddModal()" 
+                    class="flex-1 sm:flex-initial bg-[#294A3C] hover:bg-[#1f392e] text-[#F3EFE6] text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                    <span>افزودن ریلز جدید</span>
+                </button>
+
+                <button 
+                    onclick="openResetModal()" 
+                    class="bg-white/80 hover:bg-[#D8C9B7]/40 text-[#343A36] border border-[#D8C9B7] text-xs sm:text-sm font-medium px-3.5 py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer"
+                    title="پاک کردن تمام تیک‌ها"
+                >
+                    <svg class="w-4 h-4 text-[#294A3C]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    <span class="hidden sm:inline">ریست تیک‌ها</span>
+                </button>
+
+                <button 
+                    onclick="openBackupModal()" 
+                    class="bg-white/80 hover:bg-[#D8C9B7]/40 text-[#343A36] border border-[#D8C9B7] text-xs sm:text-sm font-medium px-3 py-2.5 rounded-xl transition flex items-center justify-center gap-1 cursor-pointer"
+                    title="پشتیبان‌گیری و انتقال داده‌ها"
+                >
+                    <span>💾</span>
+                    <span class="hidden md:inline">بکاپ</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- تب‌های فیلتر وضعیت -->
+        <div id="filter-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-4">
+            <!-- دکمه‌های فیلتر با جاوااسکریپت رندر می‌شوند -->
+        </div>
+
+        <!-- لیست اصلی کارت‌های ریلز -->
+        <div id="checklist-container" class="space-y-7">
+            <!-- کارت‌ها با جاوااسکریپت رندر می‌شوند -->
+        </div>
+
+        <!-- حالت خالی در صورت نبود نتیجه جستجو -->
+        <div id="empty-state" class="hidden text-center py-12 bg-white/70 rounded-2xl border border-[#D8C9B7] mt-4">
+            <p class="text-sm font-semibold text-[#294A3C] mb-1">موردی با این مشخصات پیدا نشد!</p>
+            <p class="text-xs text-[#343A36]/70 mb-4">می‌تونی فیلترها رو پاک کنی یا این موضوع رو به لیست اضافه کنی.</p>
+            <button onclick="resetFilters()" class="bg-[#294A3C] text-[#F3EFE6] text-xs font-medium px-4 py-2 rounded-xl cursor-pointer">
+                نمایش همه ریلزها
+            </button>
+        </div>
+    </main>
+
+    <!-- مودال افزودن ریلز جدید -->
+    <div id="add-modal" class="fixed inset-0 bg-[#343A36]/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-[#F3EFE6] border border-[#D8C9B7] rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-xl max-h-[90vh] overflow-y-auto custom-scroll">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-bold text-[#294A3C]">افزودن ریلز یا سناریو جدید</h3>
+                <button onclick="closeAddModal()" class="text-[#343A36]/60 hover:text-[#343A36] p-1 cursor-pointer">✕</button>
+            </div>
+            <form id="add-form" onsubmit="handleAddReel(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-[#343A36] mb-1">تیتر ریلز *</label>
+                    <input type="text" id="new-title" required placeholder="مثلاً: چرا لمینت بعضی‌ها می‌افته؟" class="w-full bg-white border border-[#D8C9B7] focus:border-[#294A3C] rounded-xl px-3.5 py-2.5 text-sm outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-[#343A36] mb-1">وضعیت فعلی</label>
+                    <select id="new-category" class="w-full bg-white border border-[#D8C9B7] focus:border-[#294A3C] rounded-xl px-3.5 py-2.5 text-sm outline-none">
+                        <option value="ready">سناریو نهایی و آماده ضبط</option>
+                        <option value="review">متن آماده، نیاز به تایید نهایی</option>
+                        <option value="idea">ایده و نکات کلیدی</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-[#343A36] mb-1">خلاصه کوتاه (زیرتیتر کارت)</label>
+                    <input type="text" id="new-desc" placeholder="مثلاً: نکات کلیدی و کلمه کلیدی کامنت..." class="w-full bg-white border border-[#D8C9B7] focus:border-[#294A3C] rounded-xl px-3.5 py-2 text-sm outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-[#343A36] mb-1">هوک (۳ ثانیه اول)</label>
+                    <textarea id="new-hook" rows="2" placeholder="جمله قفل‌کننده شروع ویدیو..." class="w-full bg-white border border-[#D8C9B7] focus:border-[#294A3C] rounded-xl px-3.5 py-2 text-sm outline-none"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-[#343A36] mb-1">متن کامل سناریو</label>
+                    <textarea id="new-body" rows="4" placeholder="متن اصلی یا نکات کلیدی ریلز..." class="w-full bg-white border border-[#D8C9B7] focus:border-[#294A3C] rounded-xl px-3.5 py-2 text-sm outline-none"></textarea>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeAddModal()" class="px-4 py-2 rounded-xl text-xs font-medium bg-white border border-[#D8C9B7] text-[#343A36] cursor-pointer">انصراف</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-[#294A3C] text-[#F3EFE6] hover:bg-[#1f392e] cursor-pointer">افزودن به چک‌لیست</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- مودال مشاهده و ویرایش سناریو -->
+    <div id="script-modal" class="fixed inset-0 bg-[#343A36]/60 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-4">
+        <div class="bg-[#F3EFE6] border border-[#D8C9B7] rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <!-- هدر مودال -->
+            <div class="bg-[#294A3C] text-[#F3EFE6] px-5 py-4 flex items-start justify-between gap-3 shrink-0">
+                <div>
+                    <div class="flex items-center gap-2 mb-1">
+                        <span id="modal-reel-number" class="text-xs bg-[#1f392e] text-[#D8C9B7] px-2.5 py-0.5 rounded-md font-semibold">ریلز شماره ۱</span>
+                        <span id="modal-reel-status-badge" class="text-[11px] bg-[#A8B9A7]/20 text-[#F3EFE6] px-2 py-0.5 rounded-md">سناریو نهایی</span>
+                    </div>
+                    <h3 id="modal-reel-title" class="text-base sm:text-lg font-bold leading-snug">عنوان ریلز</h3>
+                </div>
+                <button onclick="closeScriptModal()" class="text-[#F3EFE6]/70 hover:text-[#F3EFE6] bg-[#1f392e] hover:bg-[#162b22] w-8 h-8 rounded-lg flex items-center justify-center shrink-0 cursor-pointer transition">✕</button>
+            </div>
+
+            <!-- بدنه قابل اسکرول مودال -->
+            <div class="p-5 overflow-y-auto custom-scroll space-y-4 flex-1">
+                <!-- حالت نمایش سناریو -->
+                <div id="script-view-mode" class="space-y-4">
+                    <div class="bg-white rounded-xl p-4 border border-[#D8C9B7]/80">
+                        <span class="text-xs font-bold text-[#294A3C] flex items-center gap-1.5 mb-1.5">
+                            <span>⚡</span>
+                            <span>هوک (۳ ثانیه اول):</span>
+                        </span>
+                        <p id="view-hook" class="text-sm text-[#343A36] font-medium leading-relaxed whitespace-pre-line"></p>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-4 border border-[#D8C9B7]/80">
+                        <span class="text-xs font-bold text-[#294A3C] flex items-center gap-1.5 mb-2">
+                            <span>📝</span>
+                            <span>متن کامل سناریو / نکات کلیدی:</span>
+                        </span>
+                        <div id="view-body" class="text-sm text-[#343A36] leading-loose whitespace-pre-line"></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="bg-white rounded-xl p-3.5 border border-[#D8C9B7]/80">
+                            <span class="text-xs font-bold text-[#294A3C] flex items-center gap-1.5 mb-1.5">
+                                <span>🎯</span>
+                                <span>دعوت به اقدام (CTA):</span>
+                            </span>
+                            <p id="view-cta" class="text-xs sm:text-sm text-[#343A36] leading-relaxed whitespace-pre-line"></p>
+                        </div>
+
+                        <div class="bg-white rounded-xl p-3.5 border border-[#D8C9B7]/80">
+                            <span class="text-xs font-bold text-[#294A3C] flex items-center gap-1.5 mb-1.5">
+                                <span>🎥</span>
+                                <span>نکات کارگردانی و دوربین:</span>
+                            </span>
+                            <p id="view-visual" class="text-xs sm:text-sm text-[#343A36] leading-relaxed whitespace-pre-line"></p>
+                        </div>
+                    </div>
+
+                    <div class="bg-[#D8C9B7]/25 rounded-xl p-3.5 border border-[#D8C9B7]">
+                        <span class="text-xs font-bold text-[#294A3C] flex items-center gap-1.5 mb-1">
+                            <span>📌</span>
+                            <span>یادداشت اجرایی:</span>
+                        </span>
+                        <p id="view-note" class="text-xs text-[#343A36]/80"></p>
+                    </div>
+                </div>
+
+                <!-- حالت ویرایش سناریو -->
+                <div id="script-edit-mode" class="hidden space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-[#294A3C] mb-1">عنوان ریلز:</label>
+                        <input type="text" id="edit-title" class="w-full bg-white border border-[#A8B9A7] focus:border-[#294A3C] rounded-xl px-3.5 py-2 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#294A3C] mb-1">⚡ هوک (۳ ثانیه اول):</label>
+                        <textarea id="edit-hook" rows="2" class="w-full bg-white border border-[#A8B9A7] focus:border-[#294A3C] rounded-xl px-3.5 py-2 text-sm outline-none"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#294A3C] mb-1">📝 متن کامل سناریو:</label>
+                        <textarea id="edit-body" rows="7" class="w-full bg-white border border-[#A8B9A7] focus:border-[#294A3C] rounded-xl px-3.5 py-2 text-sm leading-relaxed outline-none"></textarea>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-[#294A3C] mb-1">🎯 دعوت به اقدام (CTA):</label>
+                            <textarea id="edit-cta" rows="3" class="w-full bg-white border border-[#A8B9A7] focus:border-[#294A3C] rounded-xl px-3.5 py-2 text-xs outline-none"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-[#294A3C] mb-1">🎥 نکات کارگردانی و دوربین:</label>
+                            <textarea id="edit-visual" rows="3" class="w-full bg-white border border-[#A8B9A7] focus:border-[#294A3C] rounded-xl px-3.5 py-2 text-xs outline-none"></textarea>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#294A3C] mb-1">📌 یادداشت اجرایی:</label>
+                        <input type="text" id="edit-note" class="w-full bg-white border border-[#A8B9A7] focus:border-[#294A3C] rounded-xl px-3.5 py-2 text-xs outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <!-- فوتر دکمه‌های مودال -->
+            <div class="bg-white border-t border-[#D8C9B7] px-5 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-2.5 shrink-0">
+                <!-- دکمه‌های حالت مشاهده -->
+                <div id="view-footer-actions" class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                    <button 
+                        onclick="copyFullScript()" 
+                        class="flex-1 sm:flex-initial bg-[#294A3C] hover:bg-[#1f392e] text-[#F3EFE6] text-xs font-semibold px-3.5 py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                        <span>📋</span>
+                        <span>کپی کامل سناریو</span>
+                    </button>
+                    <button 
+                        onclick="switchToEditMode()" 
+                        class="flex-1 sm:flex-initial bg-[#F3EFE6] hover:bg-[#D8C9B7]/50 text-[#294A3C] border border-[#D8C9B7] text-xs font-semibold px-3.5 py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                        <span>✏️</span>
+                        <span>ویرایش متن</span>
+                    </button>
+                </div>
+
+                <!-- دکمه‌های حالت ویرایش -->
+                <div id="edit-footer-actions" class="hidden items-center gap-2 w-full sm:w-auto">
+                    <button 
+                        onclick="cancelEditMode()" 
+                        class="flex-1 sm:flex-initial bg-white hover:bg-[#F3EFE6] text-[#343A36] border border-[#D8C9B7] text-xs font-medium px-3.5 py-2.5 rounded-xl transition cursor-pointer"
+                    >
+                        انصراف
+                    </button>
+                    <button 
+                        onclick="saveEditedScript()" 
+                        class="flex-1 sm:flex-initial bg-[#294A3C] hover:bg-[#1f392e] text-[#F3EFE6] text-xs font-semibold px-4 py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                        <span>💾</span>
+                        <span>ذخیره تغییرات</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
+                    <button 
+                        onclick="askDeleteCurrentReel()" 
+                        class="text-xs font-medium px-3 py-2.5 rounded-xl border border-red-200 bg-red-50/70 hover:bg-red-100 text-red-700 transition flex items-center gap-1 cursor-pointer"
+                        title="حذف این ریلز از لیست"
+                    >
+                        <span>🗑️</span>
+                        <span>حذف</span>
+                    </button>
+
+                    <button 
+                        id="modal-toggle-done-btn"
+                        onclick="toggleDoneFromModal()" 
+                        class="flex-1 sm:flex-initial text-xs font-semibold px-3.5 py-2.5 rounded-xl border transition flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                        <!-- متن دکمه با جاوااسکریپت آپدیت می‌شود -->
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال تایید حذف ریلز -->
+    <div id="delete-modal" class="fixed inset-0 bg-[#343A36]/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-[#F3EFE6] border border-[#D8C9B7] rounded-2xl max-w-sm w-full p-5 shadow-xl text-center">
+            <div class="w-11 h-11 rounded-full bg-red-100 text-red-700 flex items-center justify-center mx-auto mb-3 font-bold text-lg">🗑️</div>
+            <h3 class="text-base font-bold text-[#343A36] mb-1.5">حذف ریلز از لیست</h3>
+            <p class="text-xs text-[#343A36]/80 leading-relaxed mb-5">مطمئنی می‌خوای این ریلز و سناریوش رو کلاً از لیست حذف کنی؟</p>
+            <div class="flex items-center justify-center gap-2.5">
+                <button onclick="closeDeleteModal()" class="flex-1 py-2.5 rounded-xl text-xs font-medium bg-white border border-[#D8C9B7] text-[#343A36] cursor-pointer">انصراف</button>
+                <button onclick="confirmDeleteReel()" class="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-red-700 text-white hover:bg-red-800 cursor-pointer">بله، حذف شود</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال بکاپ و انتقال داده‌ها (برای وایب کدینگ و جابه‌جایی بین دستگاه‌ها) -->
+    <div id="backup-modal" class="fixed inset-0 bg-[#343A36]/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-[#F3EFE6] border border-[#D8C9B7] rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base font-bold text-[#294A3C]">پشتیبان‌گیری و انتقال تغییرات</h3>
+                <button onclick="closeBackupModal()" class="text-[#343A36]/60 hover:text-[#343A36] p-1 cursor-pointer">✕</button>
+            </div>
+            <p class="text-xs text-[#343A36]/80 leading-relaxed mb-4">
+                تمام تیک‌ها و ویرایش‌های تو خودکار روی همین دستگاه ذخیره می‌شن. اما اگه خواستی ببریشون رو گوشی دیگه یا بعد از آپدیت کد برگردونی، از این دکمه‌ها استفاده کن:
+            </p>
+            <div class="space-y-2.5">
+                <button onclick="exportBackupFile()" class="w-full bg-[#294A3C] hover:bg-[#1f392e] text-[#F3EFE6] text-xs font-semibold py-3 rounded-xl transition flex items-center justify-center gap-2 cursor-pointer">
+                    <span>⬇️</span>
+                    <span>دانلود فایل بکاپ تغییرات (JSON)</span>
+                </button>
+                <label class="w-full bg-white hover:bg-[#D8C9B7]/30 text-[#294A3C] border border-[#D8C9B7] text-xs font-semibold py-3 rounded-xl transition flex items-center justify-center gap-2 cursor-pointer">
+                    <span>⬆️</span>
+                    <span>بازیابی فایل بکاپ قبلی</span>
+                    <input type="file" accept=".json" onchange="importBackupFile(event)" class="hidden">
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال تایید ریست کردن تیک‌ها (جایگزین confirm) -->
+    <div id="reset-modal" class="fixed inset-0 bg-[#343A36]/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-[#F3EFE6] border border-[#D8C9B7] rounded-2xl max-w-sm w-full p-5 shadow-xl text-center">
+            <div class="w-11 h-11 rounded-full bg-[#D8C9B7]/50 text-[#294A3C] flex items-center justify-center mx-auto mb-3 font-bold text-lg">!</div>
+            <h3 class="text-base font-bold text-[#294A36] mb-1.5">ریست کردن تیک‌ها</h3>
+            <p class="text-xs text-[#343A36]/80 leading-relaxed mb-5">مطمئنی می‌خوای تیک تمام ریلزهای انجام‌شده رو برداری؟ (سناریوها و یادداشت‌ها سر جاشون می‌مونن)</p>
+            <div class="flex items-center justify-center gap-2.5">
+                <button onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl text-xs font-medium bg-white border border-[#D8C9B7] text-[#343A36] cursor-pointer">انصراف</button>
+                <button onclick="confirmResetTicks()" class="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-[#294A3C] text-[#F3EFE6] cursor-pointer">بله، ریست کن</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- پیام Toast پایین صفحه برای بازخورد سریع -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-[#294A3C] text-[#F3EFE6] text-xs font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+        ذخیره شد
+    </div>
+
+    <script>
+        // داده‌های کامل ۲۱ ریلز دکتر میترا رستمی با سناریوها، هوک، بدنه، CTA و نکات کارگردانی
+        const initialReels = [
+            // دسته ۱: سناریو نهایی و آماده ضبط (۱۰ مورد)
+            {
+                id: 1,
+                category: 'ready',
+                title: 'چرا با وجود مسواک زدن باز هم دندونامون خراب می‌شه؟',
+                desc: 'دارای دو نسخه: ۱) رویکرد خلاقانه جلوی آینه روشویی با نخ دندون و فلوراید ۲) گفت‌وگویی در مطب',
+                hook: '«جان من فقط همین؟ پس اون ۴۰ درصد بین دندونات چی؟» (نسخه آینه)\nیا: «دکتر من صبح و شب مسواک می‌زنم، پس چرا بازم دندونم پوسید؟» (نسخه گفت‌وگویی)',
+                body: `【نسخه ۱: رویکرد خلاقانه جلوی آینه (پیشنهاد اصلی — حدود ۳۰ ثانیه)】
+• سکانس ۱ (۰ تا ۶ ثانیه): طرف مسواکشو می‌ذاره تو لیوان، حوله رو برمی‌داره صورتشو خشک کنه، تا حوله رو میاره پایین دکتر پشت سرش تو آینه وایساده.
+دکتر (با لبخند و لحن ریلکس): «جان من فقط همین؟ پس اون ۴۰ درصد بین دندونات چی؟»
+
+• سکانس ۲ (۶ تا ۱۵ ثانیه): طرف جا می‌خوره برمی‌گرده، باز آینه رو نگاه می‌کنه:
+طرف: «یا خدا! شما از کجا اومدین؟ خب چیکار کنم؟»
+دکتر (نخ دندون رو می‌ذاره رو روشویی): «بیا اینو بکش؛ مسواک که به لای دندونات نمی‌رسه.»
+
+• سکانس ۳ (۱۵ تا ۲۴ ثانیه - کلوزآپ): نمای نزدیک از نخ دندون کشیدن و نشان دادن خمیردندان فلورایددار.
+دکتر: «حالا با این خمیردندونِ فلورایددار مسواک بزن که مینای دندونت سفت شه. فقط آخرش سریع آب نزن تو دهنتا! فقط کفشو تف کن که فلورایده نمونه روش.»
+
+• سکانس ۴ (۲۴ تا ۳۰ ثانیه): طرف خم می‌شه کف رو تف کنه، تا سرشو میاره بالا دکتر غیب شده.
+طرف (رو به آینه با خنده): «رفت که!»
+
+-----------------------------------------
+【نسخه ۲: سناریوی گفت‌وگویی در مطب】
+دکتر: «چون دقیقاً داری این چند تا نکته رو جا می‌ندازی...
+اولیش که از همه مهم‌تره، نخ دندونه. مسواک هر چقدرم خوب باشه، فقط روی دندون رو تمیز می‌کنه و اصلاً به فضای بین دندونا نمی‌رسه. یعنی عملاً داری نصفِ دندونت رو کثیف ول می‌کنی!
+دومیش روش مسواک زدنته؛ یه وقتایی عجله‌ای و فقط یه دور رو دندونا می‌کشی که صرفاً بگی مسواک زدم، ولی پلاک‌ها همون‌جا سر جاشون موندن.
+سومیش تغذیه و ریزه‌خواریه. وقتی مدام در طول روز قند و شیرینی و تنقلات می‌خوری، محیط دهنت همه‌اش اسیدیه و مینای دندون اصلاً فرصت نفس کشیدن و ترمیم پیدا نمی‌کنه.
+و آخریشم برمی‌گرده به جنس دندون و ژنتیکت. بعضی دندونا شیارهای عمیق‌تری دارن یا میناشون ضعیف‌تره، که اینا دیگه با مسواک خالی حریف پوسیدگی نمی‌شن و حتماً باید مرتب چکاپ بشن.»`,
+                cta: '«همین سه تا رو بری، تا ۶ ماه دیگه گذرت به مطب من نمی‌افته! بفرست برا اونی که فقط مسواک می‌زنه.»\n(یا در نسخه گفت‌وگویی: «تو خودت بین اینا کدوم یکی رو بیشتر از همه جا می‌ندازی؟»)',
+                visual: '۱. قفل کردن نور و فوکوس گوشی (AE/AF Lock) روی صورت بازیگر در آینه تا موقع کات غیب شدن دکتر نور تغییر نکند.\n۲. ثابت نگه داشتن گوشی روی سه‌پایه برای Match Cut لحظه خم شدن جلوی روشویی.\n۳. نریشن جمله آخر در اتاق آرام ضبط و روی تصویر گذاشته شود تا اکو نداشته باشد.',
+                completed: false,
+                note: ''
+            },
+            {
+                id: 2,
+                category: 'ready',
+                title: 'سه اشتباه رایج مسواک زدن',
+                desc: 'فشار زیاد، حرکت افقی و مسواک/خمیردندون غلط + نمای کلوزآپ روی ماکت دندون',
+                hook: '«خیلیا روزی سه بار مسواک می‌زنن، ولی آخرش با دندون پوسیده و لثه تحلیل‌رفته میان رو صندلی من می‌شینن؛ چون دقیقاً همین سه تا اشتباه رو می‌کنن...»',
+                body: `«اولیش فشار زیاده. مسواک قرار نیست دیوار بشوره! وقتی محکم می‌کشیش رو دندون، هم مینای دندونو می‌تراشی، هم لثه‌ت رو مجبور می‌کنی عقب‌نشینی کنه.
+
+دومیش حرکت اشتباه دسته. اون حرکت افقی و اره کردنِ دندونا فقط جرم‌ها رو هُل می‌ده زیر لثه. مسواک باید خیلی آروم و با زاویه ملایم از سمت لثه به سمت دندون حرکت کنه.
+
+سومیشم انتخاب مسواک و خمیردندونِ غلطه. مسواکِ زبر یا خمیردندون‌هایی که الکی سفیدکننده و ساینده‌ان، در درازمدت دندونتو حساس و آسیب‌پذیر می‌کنن. یه مسواک نرم با یه خمیردندون فلورایددارِ ساده، بهترین لطفیه که می‌تونی در حق دندونات بکنی.»`,
+                cta: '«حالا بی‌تعارف بگو؛ تو خودت کدوم یکی از این سه تا رو تا الان اشتباه می‌زدی؟»',
+                visual: '• شروع: دکتر پشت میز یا کنار یونیت نشسته، مسواک دستشه و هوک رو مستقیم به دوربین می‌گه.\n• اشتباه اول: کات به نمای نزدیک دست دکتر که مسواک رو محکم روی ماکت دندون فشار می‌ده تا موهاش پخش بشن.\n• اشتباه دوم: نشان دادن حرکت اره کردن افقی روی ماکت و بعد نمایش حرکت صحیح از لثه به سمت دندان.\n• اشتباه سوم: برگشت به چهره دکتر با نمایش یک مسواک نرم و خمیردندون ساده.',
+                completed: false,
+                note: ''
+            },
+            {
+                id: 3,
+                category: 'ready',
+                title: 'ریلز طنز: پنج مدل آدم که هر دندونپزشکی تو مطبش دیده',
+                desc: 'سبک نگاه‌های ساکت به دوربین (The Office) + درآوردن تیکه جوجه با پنس',
+                hook: '«پنج مدل آدم که هر دندونپزشکی تو مطبش دیده...»',
+                body: `۱. اونی که با لشکر میاد:
+تصویر: یه نفر نشسته رو یونیت، سه چهار نفر دیگه هم از در و دیوار اتاق آویزونن و بالای سرش وایسادن زل زدن تو دهنش.
+دکتر: نگاه به دوربین در سکوت.
+
+۲. اونی که قسم می‌خوره نخ دندون می‌کشه:
+تصویر: بیمار با اعتمادبه‌نفس می‌گه: «خانم دکتر من روزی سه بار مسواک می‌زنم، هر شبم نخ دندون می‌کشم!» دکتر می‌گه: «باریکلا باز کن ببینم...» و با پنس یه تیکه جوجه کامل از تو دهنش درمیاره!
+دکتر: نگاه به دوربین در سکوت.
+
+۳. اونی که حین کار می‌خواد درد دل کنه:
+تصویر: بیمار داره خیلی تندتند صحبت می‌کنه و دکتر کلافه می‌گه: «باز کن». تا دست دکتر می‌ره تو دهن بیمار، بیمار با دهنِ باز و صدای نامفهوم («اِه اُه اِه...») با دست و پا داستان تعریف می‌کنه.
+دکتر: نگاه به دوربین در سکوت.
+
+۴. اونی که دو ساعت دیر میاد و عجله هم داره:
+تصویر: طرف با عجله و نفس‌نفس میاد تو و به ساعتش اشاره می‌کنه که کارم زود تموم شه.
+دکتر: نگاه به دوربین در سکوت.
+
+۵. اونی که آخر کار می‌ره رو فاز چونه زدن:
+تصویر: کار تموم شده، طرف پای صندوق وایساده و با قیافه مظلوم داره چونه می‌زنه.
+منشی: نگاه به دوربین در سکوت.`,
+                cta: '«حالا روراست بگو، خودت کدوم یکی از اینایی؟» (یا تگ کردن دوست‌های این‌مدلی در کامنت)',
+                visual: '• ریتم کات‌ها سریع و ضربتی باشد.\n• دکتر هیچ دیالوگ طنز یا اغراق‌آمیزی نمی‌گوید؛ تمام بار کمدی روی تضاد اتفاقات عجیب با «نگاه خونسرد و ساکت دکتر و منشی به دوربین» است (مناسب برای حفظ پرستیژ Quiet Elegance).',
+                completed: false,
+                note: ''
+            },
+            {
+                id: 4,
+                category: 'ready',
+                title: 'چرا بعضی از کامپوزیت‌ها زشت و مصنوعی می‌شن؟',
+                desc: 'انتخاب رنگ، برند مواد، ظرافت پزشک — کلمه کلیدی کامنت: «طبیعی»',
+                hook: '«سه تا دلیل که باعث می‌شه کامپوزیت زشت و مصنوعی بشه...»',
+                body: `«اولیش انتخاب رنگه. خیلیا اصرار دارن دندوناشون سفیدِ یخچالی بشه؛ وقتی رنگ با پوست و چهره هماهنگ نباشه، لبخندت کلاً مصنوعی می‌شه.
+
+دومیش برند و کیفیت مواده. کامپوزیتِ ارزون و بی‌کیفیت همون ماه‌های اول کدر می‌شه، لک می‌گیره و برق طبیعی خودشو از دست می‌ده.
+
+سومیشم که از همه مهم‌تره، ظرافت و دستِ پزشکه. دندون طبیعی خطوط و شیارهای ریز داره و لبه‌هاش کمی شفافه؛ اگه دندونپزشک مثل یه قالبِ صاف و یکدست رو دندونت بذاره، دقیقاً شبیه آدامس می‌شه!»`,
+                cta: '«اگه تو هم می‌خوای لبخندت زیباتر بشه، برامون کلمه "طبیعی" رو کامنت کن.»',
+                visual: '• نمایش شیدگاید (پالت رنگ دندان) در دست دکتر هنگام گفتن نکته اول.\n• کلوزآپ از ظرافت و بافت طبیعی یک لبخند موفق در اواسط ویدیو.\n• اتصال مستقیم کلمه کلیدی «طبیعی» به دایرکت هوشمند.',
+                completed: false,
+                note: ''
+            },
+            {
+                id: 5,
+                category: 'ready',
+                title: 'استرس دندانپزشکی رو چطور مهار کنیم؟',
+                desc: 'انتخاب دندونپزشک آرام، کنترل دارویی، بیهوشی — کپشن و کاور هم آماده است',
+                hook: '«اگه صدای دستگاه دندونپزشکی ضربان قلبتو می‌بره بالا، این ویدیو مال توئه...»',
+                body: `«اولیش که از همه مهم‌تره، انتخاب دندونپزشکه. باید پیش دکتری بری که خودش آرامش داشته باشه و عجله نکنه؛ وقتی ببینی دکتر با حوصله بهت گوش می‌ده و قدم‌به‌قدم بهت می‌گه قراره چیکار کنه، نصف استرست همون‌جا می‌ریزه.
+
+دومیش کنترل با داروعه. اگه استرست خیلی زیاده و دست خودت نیست، اصلاً خجالت نکش و به دندونپزشکت بگو؛ با یه داروی آرام‌بخش ساده قبل از کار، خیلی راحت و بی‌استرس رو صندلی می‌شینی.
+
+سومیشم مال موارد خیلی شدیده، یعنی بیهوشی. البته ما اینو برای هر کسی پیشنهاد نمی‌کنیم، چون هم پروسه سخت و زمان‌بریه، هم هزینه‌ش بالاست؛ ولی برای کسی که فوبیای شدید داره، یه راه‌حل قطعی حساب می‌شه.
+
+خلاصه که ترس از دندونپزشکی اصلاً دلیل خوبی نیست که سلامت دندوناتو به خطر بندازی!»`,
+                cta: '«تو خودت از چیش بیشتر می‌ترسی؛ صدای دستگاه یا آمپول بی‌حسی؟»',
+                visual: '• کاور آماده: عکس دکتر با دستکش و لبخند آرام + تیتر «صدای دندونپزشکی قلبتو می‌لرزونه؟ این ۳ راه آرومت می‌کنه...»\n• نورپردازی گرم مطب و پالت سبز تیره برای القای حس امنیت و آرامش.',
+                completed: false,
+                note: ''
+            },
+            {
+                id: 6,
+                category: 'ready',
+                title: 'چطور هزینه‌های درمان رو کم کنیم؟',
+                desc: 'چهار کار ساده برای اینکه دندونپزشکی گرون درنیاد (بهداشت، تغذیه، درمان به موقع، انتخاب پزشک)',
+                hook: '«این چهار تا کار ساده رو انجام بده تا دندونپزشکی برات گرون درنیاد...»',
+                body: `«اولیش که واضحه: بهداشت روزانه، یعنی مسواک و نخ دندون. وقتی جلو پلاک رو بگیری، اصلاً کار به پوسیدگی نمی‌رسه.
+
+دومیش تغذیه‌ست؛ مخصوصاً قند و ریزه‌خواری. وقتی مدام یه چیزی می‌خوری، دندونات همه‌اش در معرض پوسیدگین و خرجت میره بالا.
+
+سومیش درمان به موقع‌ست. یه پوسیدگی کوچیک امروز با هزینه کم جمع می‌شه، ولی بذاری برسه به عصب‌کشی و روکش، هزینه‌ت چند برابر می‌شه.
+
+آخریشم انتخاب دندونپزشک خوبه. یه درمان اصولی یه بار انجام می‌شه و تموم؛ ولی کار بی‌کیفیت یعنی دوباره کلی هزینه درمان مجدد!»`,
+                cta: '«به نظرت کدوم یکی از اینا از همه مهم‌تره؟»',
+                visual: '• ریتم سریع و شمارش با انگشت یا زیرنویس اعداد ۱ تا ۴ روی صفحه.\n• مناسب برای ضبط نشسته پشت میز مطب با کات‌های ملایم.',
+                completed: false,
+                note: ''
+            },
+            {
+                id: 7,
+                category: 'ready',
+                title: 'کامپوزیت، لمینت؟ فقط با جواب دادن به همین سه تا سوال، می‌فهمی کدوم به دردت می‌خوره',
+                desc: 'طبیعی بودن، پول امروز یا دوام آینده، و نیاز واقعی دندان — کلمه کلیدی: «مشاوره» / «لبخند»',
+                hook: '«کامپوزیت، لمینت؟ فقط با جواب دادن به همین سه تا سوال، می‌فهمی کدوم به دردت می‌خوره...»',
+                body: `«اول اینکه چقدر برات مهمه نتیجه طبیعی به نظر برسه؟ هم با کامپوزیت و هم با لمینت می‌شه کار طبیعی درآورد؛ به شرطی که رنگ و فرمش به صورت خودت بیاد، نه اینکه کپی پیست بقیه باشه.
+
+دوم اینکه فقط به پول امروز فکر می‌کنی یا دوام چند سال آینده؟ کامپوزیت هزینه اولیه کمتری داره ولی مراقبت و پالیش می‌خواد؛ لمینت گرون‌تره ولی رنگ و دوامش موندگارتره.
+
+سوم و از همه مهم‌تر: اصلاً دندون تو به این دوتا نیاز داره؟ خیلی وقتا با یه کار خیلی ساده‌تر، دندونای خودت عالی می‌شن و اصلاً نیازی به کامپوزیت و لمینت نیست.»`,
+                cta: '«اگه می‌خوای بدونی کدوم روش واقعاً به درد دندونای تو می‌خوره، کلمه "مشاوره" رو برام کامنت کن (یا کلمه "لبخند" رو دایرکت کن).»',
+                visual: '• مکث کوتاه و لحن پرسشی بعد از گفتن «کامپوزیت، لمینت؟» در هوک.\n• نمایش ماکت مقایسه لمینت و کامپوزیت روی میز هنگام توضیح سوال دوم.',
+                completed: false,
+                note: ''
+            },
+            {
+                id: 8,
+                category: 'ready',
+                title: 'طراحی لبخند طبیعی',
+                desc: 'هماهنگی با فرم صورت، خط لبخند و رنگ پوست — کامنت: «مشاوره لبخند»',
+                hook: '«طراحی لبخند خوب اونه که همه بگن چقدر چهره‌ات قشنگ شده، نه اینکه بگن چقدر دندونات سفید شده!»',
+                body: `«خیلی‌ها فکر می‌کنن طراحی لبخند یعنی یه ردیف دندون سفید و یک‌دست؛ در حالی که ما فرم صورت، خط لبخند، رنگ پوست و حتی حالت لثه‌هات رو با هم می‌بینیم تا یه لبخند طبیعی و مخصوص خودت بسازیم.»`,
+                cta: '«اگه دوست داری بدونی چه فرمی به صورت تو میاد، کلمه "مشاوره لبخند" رو برام کامنت کن تا یه جلسه مشاوره رایگان برات هماهنگ کنیم.»',
+                visual: '• ویدیوی کوتاه (زیر ۲۵ ثانیه) همراه با نمایش نمونه‌کارهای کاملاً نچرال در میانه ویدیو (B-Roll).\n• اتصال کلمه کلیدی به اتوماسیون دایرکت برای رزرو مشاوره.',
+                completed: false,
+                note: ''
+            },
+            {
+                id: 9,
+                category: 'ready',
+                title: 'همیشه کامپوزیت یا لمینت بهترین راه نیست',
+                desc: 'انتخاب درمان مناسب برای هر فرد (تخصصی و اعتمادساز) — کامنت: «مشاوره»',
+                hook: '«همیشه کامپوزیت یا لمینت بهترین راه نیست؛ باید درمانی رو انتخاب کنی که واقعاً به درد دندونِ تو بخوره.»',
+                body: `«خیلی وقتا طرف میاد مطب و می‌گه دکتر برام کامپوزیت بذار؛ ولی وقتی معاینه‌اش می‌کنم می‌بینم دندون خودش هم سالمه، هم فرمش خوبه، فقط یکم رنگش کدر شده که با یه جرم‌گیری و بلیچینگِ ساده عالی می‌شه و اصلاً نیازی به مواد اضافه نیست.
+
+یا برعکس، کسی که دندون‌قروچه شدید داره یا لثه‌اش ملتهبه، اگه همین‌طوری براش کامپوزیت بذاریم، همون چند ماه اول لب‌پر می‌شه یا لثه‌اش خونریزی می‌کنه.
+
+خلاصه که قشنگیِ لبخند به این نیست که حتماً کامپوزیت یا لمینت کنی؛ به اینه که درست‌ترین کار برای دندونِ خودت انجام بشه.»`,
+                cta: '«اگه نمی‌دونی الان چه درمانی برای دندونای تو از همه بهتره، کلمه "مشاوره" رو برام کامنت کن.»',
+                visual: '• تأکید ویژه بر شخصیت غیرتجاری و دلسوز دکتر رستمی.\n• نمایش ابزار معاینه و آینه دندانپزشکی در شروع پلان.',
+                completed: false,
+                note: ''
+            },
+            {
+                id: 10,
+                category: 'ready',
+                title: 'اگه دندونات زبون باز می‌کردن از چی شکایت می‌کردن؟',
+                desc: 'ریزه‌خواری، مسواک نزدن قبل خواب، استفاده از دندان به جای ابزار (تخمه و یخ)',
+                hook: '«اگه دندونات زبون باز می‌کردن، سرِ این سه تا کار از دستت شکایت می‌کردن!»',
+                body: `• شکایت اول — ریزه‌خواری:
+«بابا یه دیقه به ما استراحت بده! از صبح تا شب هی شیرینی، هی بیسکویت، هی یه چیزی بخور... مگه ما دستگاهِ آسیابیم؟!»
+
+• شکایت دوم — مسواک قبل خواب:
+«کل روز رو باهات راه اومدیم، آخر شبم که می‌شه ما رو با اون همه غذا ول می‌کنی و می‌خوابی؟ حداقل قبل خواب دو دقیقه وقت بذار!»
+
+• شکایت سوم — استفاده از دندون به جای ابزار:
+«یخ می‌جَوی، با ما تخمه می‌شکنی، پوست پسته باز می‌کنی... بعد وقتی ترک برداشتیم و شکستیم، می‌گی دندونم بی‌دلیل خرد شد؟!»`,
+                cta: '«حالا بی‌تعارف تو کامنت بگو، دندونات بابت کدوم یکی از اینا بیشتر ازت شاکین؟»',
+                visual: '• دکتر با لبخند و نگاه شیطنت‌آمیز هوک و پایان‌بندی را می‌گوید.\n• صدای غرغر دندان‌ها را یکی از بچه‌های مطب با لحن خسته و بامزه روی تصاویر کلوزآپ (بیسکویت، مسواک خشک، تخمه و یخ) نریشن می‌رود.',
+                completed: false,
+                note: ''
+            },
+
+            // دسته ۲: نیاز به تایید نهایی (۶ مورد)
+            {
+                id: 11,
+                category: 'review',
+                title: 'نکات آموزشی و تخصصی درباره لثه',
+                desc: 'سه نشونه هشداردهنده لثه: خونریزی، تغییر رنگ/پف کردن، عقب رفتن لثه',
+                hook: '«اگه موقع مسواک زدن لثه‌ت خون میاد و تو هم مثل بقیه بی‌خیال می‌شی و می‌گی لابد مسواکمو محکم کشیدم... دقیقاً داری همون اشتباهی رو می‌کنی که آخرش دندونای سالمتو لق می‌کنه!»',
+                body: `«لثه سالم هیچ‌وقت با مسواک زدن خون نمیاد. وقتی خون میاد یعنی یه التهاب پنهانی اون زیر شروع شده که اگه جلوشو نگیری، کم‌کم به استخونی که دندونو نگه داشته آسیب می‌زنه.
+
+سه تا نشونه هست که اگه دیدی، یعنی لثه‌ت داره کمک می‌خواد:
+اولیش همین خونریزی موقع مسواک زدن یا نخ دندون کشیدنه.
+دومیش تغییر رنگ و پف کردن لثه‌ست؛ لثه سالم صورتی و سفته، نه قرمزِ پررنگ و متورم.
+سومیشم عقب رفتن لثه یا همون تحلیل لثه‌ست که حس می‌کنی دندونت بلندتر شده یا به سرما و گرما حساس شده.
+
+خبر خوبش اینه که تو مراحل اول، با یه جرم‌گیری ساده و رعایت بهداشت، لثه کاملاً برمی‌گرده به حالت عادی؛ ولی اگه دیر بجنبی، حتی دندونای کاملاً سالمتم ممکنه لق بشن.»`,
+                cta: '«راستی، تو خودت تا حالا موقع مسواک زدن با خونریزی لثه درگیر شدی؟»',
+                visual: '• نمایش تفاوت لثه سالم (صورتی و سفت) و لثه ملتهب روی ماکت دندانپزشکی.\n• در صورت تایید دکتر، می‌تواند به خدمات جرم‌گیری و Airflow متصل شود.',
+                completed: false,
+                note: ''
+            },
+            {
+                id: 12,
+                category: 'review',
+                title: 'تعویق انداختن درمان چه بدی‌هایی داره؟',
+                desc: '«بعداً» گرون‌ترین کلمه تو دندونپزشکیه (هزینه عصب‌کشی، سختی درمان، کاهش عمر دندان)',
+                hook: '«تو دندونپزشکی، گرون‌ترین کلمه دنیا "بعداً" است!»',
+                body: `«خیلی وقتا یه پوسیدگی سطحی یا یه حساسیت کوچیک داری و چون هنوز درد نگرفته، می‌گی حالا بعداً می‌رم دکتر. ولی ببین پشت صحنه چه اتفاقی می‌افته:
+
+اول اینکه اون کاری که امروز با یه ترمیم ساده و هزینه کم جمع می‌شد، چند ماه دیگه می‌رسه به عصب‌کشی و روکش؛ یعنی هم هزینه‌ت چند برابر می‌شه، هم شانس موفقیت درمان میاد پایین‌تر.
+
+دوم اینکه خودت بیشتر اذیت می‌شی؛ به جای یه جلسه نیم‌ساعته، باید چند جلسه بیای و بری و پروسه درمان خیلی برات سخت‌تر و طولانی‌تر می‌شه.
+
+و از همه مهم‌تر، عمر مفید اون دندون رو کم می‌کنی. دندونی که می‌تونست تا آخر عمر برات کار کنه، با یه بی‌توجهی ضعیف می‌شه و زودتر از دست می‌ره.
+
+خلاصه که تو دندونپزشکی هیچ‌چیزی خودبه‌خود خوب نمی‌شه؛ فقط گرون‌تر و سخت‌تر می‌شه!»`,
+                cta: '«راستشو بگو، الان خودت یه دندون داری که هی امروز و فردا می‌کنی بری سراغش؟»',
+                visual: '• نمایش عکس رادیوگرافی (OPG/تک‌دندان) که پیشرفت پوسیدگی تا عصب را نشان می‌دهد.\n• لحن دلسوزانه و هشداردهنده بدون ایجاد ترس کاذب.',
+                completed: false,
+                note: ''
+            },
+            {
+                id: 13,
+                category: 'review',
+                title: 'تفاوت لمینت و ایمپلنت در چیه؟',
+                desc: 'ایمپلنت جایگزین دندان از دست رفته، لمینت روکش زیبایی روی دندان سالم',
+                hook: '«خیلی‌ها هنوز فرق لمینت و ایمپلنت رو نمی‌دونن؛ تو ده ثانیه برات روشنش می‌کنم...»',
+                body: `«ببین ایمپلنت وقتیه که دندونتو کلاً از دست دادی و جاش خالیه؛ یه پایه تیتانیومی می‌ره تو استخون فک و روش روکش می‌ذاریم، یعنی عملاً یه دندون جدید برات می‌سازیم.
+
+ولی لمینت وقتیه که دندون خودت سر جاشه و ریشه‌اش سالمه، اما رنگش، فرمش یا فاصله‌اش رو دوست نداری؛ یه پوسته خیلی ظریف و سرامیکی میاد روی دندون خودت و لبخندتو مرتب می‌کنه.
+
+خلاصه که ایمپلنت جایگزینِ دندونِ کشیده‌ست، لمینت روکشِ زیبایی برای دندونِ خودته.»`,
+                cta: '«تو خودت تا حالا این دوتا رو با هم اشتباه می‌گرفتی؟»',
+                visual: '• نگه داشتن فیکسچر ایمپلنت در یک دست و پوسته ظریف لمینت در دست دیگر برای مقایسه بصری سریع.',
+                completed: false,
+                note: ''
+            },
+            {
+                id: 14,
+                category: 'review',
+                title: 'کی واقعاً کاندیدای کارهای زیبایی هست؟',
+                desc: 'کار زیبایی فقط روی دندان و لثه سالم انجام می‌شود، نه روی التهاب و پوسیدگی',
+                hook: '«به نصف کسایی که برای کامپوزیت و لمینت میان پیش من، می‌گم فعلاً انجامش نده!»',
+                body: `«چون کار زیبایی مثل رنگ زدن روی دیوارِ نم‌داره؛ اگه لثه‌ت ملتهب باشه یا دندونات پوسیدگی داشته باشن، بهترین کامپوزیت و لمینت دنیا هم بزنی، بعد از چند ماه هم لثه‌ت خون میاد، هم دندون از زیر خراب می‌شه.
+
+اول باید دندون و لثه کاملاً سالم و تمیز بشن، بعد بریم سراغ طراحی لبخند؛ اونم با فرمی که به چهره خودت بیاد، نه یه قالب تکراری.»`,
+                cta: '«اگه دوست داری بدونی دندونای تو الان شرایط کار زیبایی رو دارن یا نه، کلمه "مشاوره" رو برام کامنت کن.»',
+                visual: '• اجرای قاطع و مطمئن کنار یونیت دندانپزشکی.\n• نمایش مراحل آماده‌سازی و سلامت لثه قبل از زیبایی.',
+                completed: false,
+                note: ''
+            },
+            {
+                id: 15,
+                category: 'review',
+                title: 'جرم‌گیری مینای دندون رو می‌تراشه و لق می‌کنه؟',
+                desc: 'مثال دیوار سیمانی کاذب دور ریشه دندان لق شده و عملکرد دستگاه اولتراسونیک',
+                hook: '«اگه فکر می‌کنی جرم‌گیری مینای دندونت رو می‌تراشه و دندون‌هات رو لق می‌کنه... احتمالاً الان یه لایه سیمان روی ریشه دندونت داری که داره استخون فکت رو می‌خوره!»',
+                body: `«این جرم‌ها مثل یه دیوار سیمانی کاذب دور دندون لق‌شده رو می‌گیرن. وقتی با جرم‌گیری اون سیمان رو برمی‌داریم، تازه واقعیتِ لقی دندون که از قبل ایجاد شده بود معلوم می‌شه.
+
+دستگاه اولتراسونیک جرم‌گیری اصلاً قدرت تراشیدن مینای سالم رو نداره، فقط با لرزش آب، جرم‌های کلسیفیه رو جدا می‌کنه.»`,
+                cta: '«آخرین باری که جرم‌گیری یا چکاپ رفتی کی بود؟ اگه از خونریزی لثه موقع مسواک زدن کلافه‌ای، کلمه "چکاپ" رو کامنت کن.»',
+                visual: '• کلوزآپ از پاشش آب قلم اولتراسونیک جرم‌گیری (روی ماکت یا دستکش) تا مخاطب ببیند تیغه برنده ندارد.',
+                completed: false,
+                note: ''
+            },
+            {
+                id: 16,
+                category: 'review',
+                title: 'برداشتن کامپوزیت‌های غیراصولی و ارزون',
+                desc: 'روایت مراجعینی که با تخفیف‌های عجیب کامپوزیت زدن و دچار التهاب لثه و پوسیدگی شدن',
+                hook: '«تلخ‌ترین صحنه‌ای که هر هفته توی مطب می‌بینم، پشیمونی آدماییه که با تخفیف‌های عجیب، لبخندشون رو نابود کردن...»',
+                body: `«این هفته دو تا مراجعه‌کننده داشتم که مجبور شدیم تمام کامپوزیت‌های قبلی‌شون رو با ظرافت برداریم، چون التهاب شدید لثه و پوسیدگی زیر کار ایجاد شده بود.
+
+زیبایی واقعی قرار نیست به قیمت از دست رفتن سلامت دندون طبیعی‌ت تموم بشه. شعار من همیشه همینه: اول سلامت، بعد زیبایی.»`,
+                cta: '«اگه کامپوزیت قدیمی داری که لثه‌ات رو اذیت می‌کنه یا تغییر رنگ داده، توی دایرکت برام بنویس تا راهنماییت کنم.»',
+                visual: '• تصویر: دکتر در حال بررسی عکس OPG یا ابزار کار روی میز (بدون نمایش چهره بیمار).\n• لحن صمیمی، دلسوز و متین.',
+                completed: false,
+                note: ''
+            },
+
+            // دسته ۳: ایده و نکات کلیدی (۵ مورد)
+            {
+                id: 17,
+                category: 'idea',
+                title: 'چه نشانه‌هایی تو دهان هست که دندانپزشک بهش دقت می‌کنه ولی ما نمی‌بینیم؟',
+                desc: 'نکات کلیدی: تغییر رنگ جزئی مینا، فرم و پف لثه‌ها، سطح زبان، جرم پشت دندون‌های پایین',
+                hook: '«وقتی میای رو صندلی می‌شینی و دهنتو باز می‌کنی، قبل از اینکه خودت بگی دردت چیه، ما این چهار تا نشونه رو سریع شکار می‌کنیم...»',
+                body: `【نکات کلیدی برای تبدیل به سناریو نهایی】
+۱. تغییر رنگ جزئی دندان: فقط زرد شدن نیست؛ یه وقتایی یه لکه سفید گچی نشون می‌ده مینای دندون داره ضعیف می‌شه.
+۲. فرم لثه‌ها: پف کردن جزئی یا عقب رفتن لثه نشونه التهاب یا فشار پنهانیه.
+۳. سطح زبان: خشکی دهان، مشکلات گوارشی یا کمبود بعضی ویتامین‌ها از روی زبان مشخص می‌شه.
+۴. جرم پشت دندون‌های پایین: جایی که تو آینه نمی‌بینیش ولی آروم‌آروم داره به لثه آسیب می‌زنه.`,
+                cta: '«به خاطر همینه که می‌گیم شش ماه یه بار بیا یه چکاپ ساده بده تا قبل از دردسرساز شدن جلوشونو بگیریم.»',
+                visual: '• نمایش آینه معاینه و اشاره به نواحی پنهان روی ماکت دندانپزشکی.',
+                completed: false,
+                note: ''
+            },
+            {
+                id: 18,
+                category: 'idea',
+                title: 'علت بوی بد دهان معده است یا دندان‌ها؟',
+                desc: 'نکات کلیدی: تشخیص منشأ دهانی در برابر گوارشی و نیاز به ویزیت بالینی',
+                hook: '«فکر می‌کنی بوی بد دهانت از معده‌ته؟ ۹۰ درصد مواقع اشتباه می‌کنی!» (پیشنهاد هوک برای ویرایش)',
+                body: `【نکات کلیدی برای تبدیل به سناریو نهایی】
+• اگر نفس (بازدم از بینی و دهان) بوی بد بدهد، احتمالاً منشأ گوارشی و معده است.
+• اما در اکثر مواقع، بوی بد دهان به خاطر پوسیدگی دندان، جرم، التهاب شدید لثه یا پلاک‌های روی زبان است.
+• در نهایت هر دو حالت نیاز به بررسی و ویزیت بالینی دقیق دارند تا درمان ریشه‌ای انجام شود.`,
+                cta: '«اگه با مسواک زدن هم این مشکل حل نمی‌شه، توی دایرکت پیام بده تا برای چکاپ راهنماییت کنیم.»',
+                visual: '• ایده خام: نیاز به نوشتن سناریوی محاوره‌ای و کوتاه زیر ۳۵ ثانیه.',
+                completed: false,
+                note: ''
+            },
+            {
+                id: 19,
+                category: 'idea',
+                title: 'دندان عقلی که اذیت نمی‌کنه رو چیکار کنیم؟',
+                desc: 'نکات کلیدی: بهترین سن ۱۸ تا ۲۴ سالگی؛ نهفته یا نیمه‌نهفته باید زودتر کشیده شه',
+                hook: '«دندون عقلت درد نداره و بی‌خیالش شدی؟ این عکس رادیوگرافی رو ببین تا نظرت عوض شه...» (پیشنهاد هوک)',
+                body: `【نکات کلیدی برای تبدیل به سناریو نهایی】
+• بهترین سن برای بررسی و کشیدن دندان عقل بین ۱۸ تا ۲۴ سالگی است (چون ریشه‌ها هنوز کامل قفل نشده‌اند).
+• اگر دندان عقل کاملاً رویش پیدا کرده، در ردیف است، تمیز می‌شود و اذیت نمی‌کند، نیازی به کشیدن نیست.
+• اما اگر نهفته یا نیمه‌نهفته است و دارد به ریشه دندان کناری فشار می‌آورد، حتی اگر درد ندارد باید زودتر کشیده شود تا دندان سالم کناری را خراب نکند.`,
+                cta: '«تو دندون عقلات رو کشیدی یا هنوز سر جاشونن؟ تو کامنت بگو!»',
+                visual: '• نمایش یک عکس OPG که دندان عقل نهفته به ریشه دندان هفتم فشار آورده است.',
+                completed: false,
+                note: ''
+            },
+            {
+                id: 20,
+                category: 'idea',
+                title: 'جریان پیامک‌های ایمپلنت ارزون (واحدی یک میلیون) چیه؟',
+                desc: 'نکات کلیدی: نداشتن مهارت، مواد بی‌کیفیت، یا تله تبلیغاتی برای کشوندن بیمار به کلینیک',
+                hook: '«این پیامک‌های ایمپلنت واحدی یک میلیون تومن دقیقاً چه تله‌ای پشتشونه؟» (پیشنهاد هوک)',
+                body: `【نکات کلیدی برای تبدیل به سناریو نهایی】
+• آگاه‌سازی شفاف و بدون تخریب همکاران، فقط با تکیه بر واقعیت‌های پزشکی:
+۱. یا از برندها و مواد بی‌کیفیت و غیرمعتبر استفاده می‌کنند.
+۲. یا پزشک تجربه و مهارت کافی ندارد و روی بیمار تمرین می‌کند.
+۳. و در خیلی از مواقع صرفاً یک تله تبلیغاتی و دروغ است تا شما را به کلینیک بکشانند و آنجا هزینه‌های جانبی سنگین (پودر استخوان، روکش، جراحی و...) اضافه کنند.`,
+                cta: '«تا حالا از این پیامک‌های عجیب برات اومده؟ تجربه‌تو برامون بنویس.»',
+                visual: '• نمایش اسکرین‌شات شطرنجی‌شده از پیامک‌های تبلیغاتی ایمپلنت ارزان در شروع ویدیو.',
+                completed: false,
+                note: ''
+            },
+            {
+                id: 21,
+                category: 'idea',
+                title: 'مردم چرا و چطور به کلینیک‌های بدون پشتوانه اعتماد می‌کنن؟',
+                desc: 'نکات کلیدی: موضوع تعاملی و چالشی برای کامنت گرفتن از تجربه‌های مخاطب‌ها',
+                hook: '«واقعاً چرا بعضی‌ها سلامت دندوناشون رو می‌سپرن دست جاهایی که هیچ اسم و رسمی ندارن؟» (پیشنهاد هوک)',
+                body: `【نکات کلیدی برای تبدیل به سناریو نهایی】
+• این ریلز با هدف تعامل بالا (Engagement) و باز کردن بحث در کامنت‌ها ساخته می‌شود.
+• بررسی دلایل روانی: قسطی بودن، تخفیف‌های نجومی، تبلیغات اینستاگرامی پرزرق‌وبرق بدون نشان دادن کار واقعی پزشک.
+• تاکید بر اینکه در درمان دندانپزشکی، تخصص پزشک و استریل بودن محیط از هر تبلیغی مهم‌تر است.`,
+                cta: '«به نظر تو مهم‌ترین دلیلی که مردم گول این تبلیغات رو می‌خورن چیه؟ تو کامنت برام بنویس.»',
+                visual: '• ریتم گفت‌وگویی و صمیمی با مکث‌های کوتاه برای دعوت به مشارکت مخاطبان.',
+                completed: false,
+                note: ''
+            }
+        ];
+
+        const STORAGE_KEY = 'dr_rostami_reels_manager_v2';
+        let reels = [];
+        let currentFilter = 'all';
+        let searchQuery = '';
+        let openNoteId = null;
+        let activeModalReelId = null;
+
+        // تبدیل اعداد انگلیسی به فارسی
+        function toPersianDigits(num) {
+            const persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+            return num.toString().replace(/\d/g, x => persianDigits[x]);
+        }
+
+        // بارگذاری از LocalStorage
+        function loadData() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    reels = JSON.parse(saved);
+                } else {
+                    reels = JSON.parse(JSON.stringify(initialReels));
+                    saveData();
+                }
+            } catch (e) {
+                console.error('خطا در خواندن حافظه مرورگر:', e);
+                reels = JSON.parse(JSON.stringify(initialReels));
+            }
+        }
+
+        // ذخیره در LocalStorage
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(reels));
+            } catch (e) {
+                console.error('خطا در ذخیره‌سازی:', e);
+            }
+        }
+
+        // نمایش پیام کوتاه Toast
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 2000);
+        }
+
+        // به‌روزرسانی نوار پیشرفت و تب‌های فیلتر
+        function updateStatsAndFilters() {
+            const total = reels.length;
+            const completedCount = reels.filter(r => r.completed).length;
+            const remainingCount = total - completedCount;
+            const readyCount = reels.filter(r => r.category === 'ready').length;
+            const reviewCount = reels.filter(r => r.category === 'review').length;
+            const ideaCount = reels.filter(r => r.category === 'idea').length;
+            const percent = total > 0 ? Math.round((completedCount / total) * 100) : 0;
+
+            document.getElementById('progress-count').textContent = `${toPersianDigits(completedCount)} از ${toPersianDigits(total)} ریلز`;
+            document.getElementById('progress-percent').textContent = `${toPersianDigits(percent)}٪`;
+            document.getElementById('progress-bar').style.width = `${percent}%`;
+
+            const filters = [
+                { id: 'all', label: `همه (${toPersianDigits(total)})` },
+                { id: 'ready', label: `سناریو نهایی (${toPersianDigits(readyCount)})` },
+                { id: 'review', label: `نیاز به تایید (${toPersianDigits(reviewCount)})` },
+                { id: 'idea', label: `ایده خام (${toPersianDigits(ideaCount)})` },
+                { id: 'completed', label: `ضبط‌شده (${toPersianDigits(completedCount)})` },
+                { id: 'remaining', label: `ضبط‌نشده (${toPersianDigits(remainingCount)})` }
+            ];
+
+            const tabsContainer = document.getElementById('filter-tabs');
+            tabsContainer.innerHTML = filters.map(f => {
+                const isActive = currentFilter === f.id;
+                return `
+                    <button 
+                        onclick="setFilter('${f.id}')"
+                        class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition cursor-pointer ${
+                            isActive 
+                            ? 'bg-[#294A3C] text-[#F3EFE6] shadow-xs' 
+                            : 'bg-white/80 text-[#343A36] border border-[#D8C9B7] hover:bg-[#D8C9B7]/30'
+                        }"
+                    >
+                        ${f.label}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // تغییر فیلتر
+        function setFilter(filterId) {
+            currentFilter = filterId;
+            renderChecklist();
+        }
+
+        // ریست فیلتر و جستجو
+        function resetFilters() {
+            currentFilter = 'all';
+            searchQuery = '';
+            document.getElementById('search-input').value = '';
+            renderChecklist();
+        }
+
+        // تیک زدن یا برداشتن تیک یک ریلز
+        function toggleComplete(id) {
+            const item = reels.find(r => r.id === id);
+            if (item) {
+                item.completed = !item.completed;
+                saveData();
+                renderChecklist();
+                if (activeModalReelId === id) {
+                    updateModalDoneButton(item);
+                }
+                showToast(item.completed ? 'تیک ضبط خورد و ذخیره شد ✓' : 'تیک برداشته شد');
+            }
+        }
+
+        // تغییر وضعیت (دسته‌بندی) سریع یک ریلز
+        function changeCategory(id, newCat) {
+            const item = reels.find(r => r.id === id);
+            if (item && item.category !== newCat) {
+                item.category = newCat;
+                saveData();
+                renderChecklist();
+                showToast('وضعیت ریلز تغییر کرد');
+            }
+        }
+
+        // باز و بسته کردن کادر یادداشت زیر آیتم
+        function toggleNoteBox(id) {
+            openNoteId = (openNoteId === id) ? null : id;
+            renderChecklist();
+            if (openNoteId === id) {
+                setTimeout(() => {
+                    const input = document.getElementById(`note-input-${id}`);
+                    if (input) input.focus();
+                }, 50);
+            }
+        }
+
+        // ذخیره یادداشت کوتاه
+        function saveNote(id, value) {
+            const item = reels.find(r => r.id === id);
+            if (item) {
+                item.note = value.trim();
+                saveData();
+                openNoteId = null;
+                renderChecklist();
+                showToast('یادداشت ذخیره شد');
+            }
+        }
+
+        // ==========================================
+        // توابع مودال مشاهده و ویرایش سناریو
+        // ==========================================
+        function openScriptModal(id) {
+            const item = reels.find(r => r.id === id);
+            if (!item) return;
+
+            activeModalReelId = id;
+
+            const statusLabels = {
+                ready: 'سناریو نهایی و آماده ضبط',
+                review: 'نیاز به تایید نهایی',
+                idea: 'ایده و نکات کلیدی'
+            };
+
+            document.getElementById('modal-reel-number').textContent = `ریلز شماره ${toPersianDigits(item.id)}`;
+            document.getElementById('modal-reel-status-badge').textContent = statusLabels[item.category] || '';
+            document.getElementById('modal-reel-title').textContent = item.title;
+
+            // پر کردن حالت نمایش
+            document.getElementById('view-hook').textContent = item.hook || 'هنوز هوکی ثبت نشده است.';
+            document.getElementById('view-body').textContent = item.body || item.desc || 'متن سناریو ثبت نشده است.';
+            document.getElementById('view-cta').textContent = item.cta || 'دعوت به اقدام ثبت نشده است.';
+            document.getElementById('view-visual').textContent = item.visual || 'نکته تصویری خاصی ثبت نشده است.';
+            document.getElementById('view-note').textContent = item.note ? item.note : 'یادداشتی ثبت نشده است.';
+
+            updateModalDoneButton(item);
+            cancelEditMode(); // همیشه با حالت نمایش باز شود
+
+            const modal = document.getElementById('script-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeScriptModal() {
+            const modal = document.getElementById('script-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            activeModalReelId = null;
+        }
+
+        function updateModalDoneButton(item) {
+            const btn = document.getElementById('modal-toggle-done-btn');
+            if (item.completed) {
+                btn.className = 'w-full sm:w-auto text-xs font-semibold px-3.5 py-2.5 rounded-xl border border-[#294A3C] bg-[#294A3C]/10 text-[#294A3C] transition flex items-center justify-center gap-1.5 cursor-pointer';
+                btn.innerHTML = '<span>✅</span><span>ضبط شده (لغو تیک)</span>';
+            } else {
+                btn.className = 'w-full sm:w-auto text-xs font-semibold px-3.5 py-2.5 rounded-xl border border-[#D8C9B7] bg-white hover:bg-[#F3EFE6] text-[#343A36] transition flex items-center justify-center gap-1.5 cursor-pointer';
+                btn.innerHTML = '<span>⬜</span><span>علامت زدن به‌عنوان ضبط‌شده</span>';
+            }
+        }
+
+        function toggleDoneFromModal() {
+            if (activeModalReelId !== null) {
+                toggleComplete(activeModalReelId);
+            }
+        }
+
+        function switchToEditMode() {
+            const item = reels.find(r => r.id === activeModalReelId);
+            if (!item) return;
+
+            document.getElementById('edit-title').value = item.title || '';
+            document.getElementById('edit-hook').value = item.hook || '';
+            document.getElementById('edit-body').value = item.body || '';
+            document.getElementById('edit-cta').value = item.cta || '';
+            document.getElementById('edit-visual').value = item.visual || '';
+            document.getElementById('edit-note').value = item.note || '';
+
+            document.getElementById('script-view-mode').classList.add('hidden');
+            document.getElementById('script-edit-mode').classList.remove('hidden');
+
+            document.getElementById('view-footer-actions').classList.add('hidden');
+            document.getElementById('edit-footer-actions').classList.remove('hidden');
+            document.getElementById('edit-footer-actions').classList.add('flex');
+        }
+
+        function cancelEditMode() {
+            document.getElementById('script-edit-mode').classList.add('hidden');
+            document.getElementById('script-view-mode').classList.remove('hidden');
+
+            document.getElementById('edit-footer-actions').classList.add('hidden');
+            document.getElementById('edit-footer-actions').classList.remove('flex');
+            document.getElementById('view-footer-actions').classList.remove('hidden');
+        }
+
+        function saveEditedScript() {
+            const item = reels.find(r => r.id === activeModalReelId);
+            if (!item) return;
+
+            const newTitle = document.getElementById('edit-title').value.trim();
+            if (newTitle) item.title = newTitle;
+            item.hook = document.getElementById('edit-hook').value.trim();
+            item.body = document.getElementById('edit-body').value.trim();
+            item.cta = document.getElementById('edit-cta').value.trim();
+            item.visual = document.getElementById('edit-visual').value.trim();
+            item.note = document.getElementById('edit-note').value.trim();
+
+            saveData();
+            renderChecklist();
+            openScriptModal(item.id); // بازخوانی مقادیر جدید در نمای مشاهده
+            showToast('تغییرات سناریو ذخیره شد ✓');
+        }
+
+        // کپی کامل سناریو با یک کلیک (با استفاده از execCommand طبق استاندارد iFrame)
+        function copyFullScript() {
+            const item = reels.find(r => r.id === activeModalReelId);
+            if (!item) return;
+
+            const textToCopy = [
+                `🎬 عنوان: ${item.title}`,
+                `⚡ هوک: ${item.hook || '-'}`,
+                `📝 متن سناریو:\n${item.body || '-'}`,
+                `🎯 دعوت به اقدام (CTA): ${item.cta || '-'}`,
+                `🎥 نکات کارگردانی: ${item.visual || '-'}`
+            ].join('\n\n');
+
+            const textArea = document.createElement('textarea');
+            textArea.value = textToCopy;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-9999px';
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast('متن کامل سناریو کپی شد 📋');
+            } catch (err) {
+                console.error('خطا در کپی کردن:', err);
+                showToast('کپی انجام نشد، دستی انتخاب کنید');
+            }
+            document.body.removeChild(textArea);
+        }
+
+        // ساخت کارت هر ریلز
+        function createReelCard(item) {
+            const badgeConfig = {
+                ready: { text: 'سناریو نهایی', bg: 'bg-[#294A3C]/10 text-[#294A3C] border-[#294A3C]/20' },
+                review: { text: 'نیاز به تایید', bg: 'bg-[#D8C9B7]/45 text-[#343A36] border-[#D8C9B7]' },
+                idea: { text: 'ایده خام', bg: 'bg-[#A8B9A7]/25 text-[#343A36] border-[#A8B9A7]/40' }
+            };
+
+            const isNoteOpen = openNoteId === item.id;
+
+            return `
+                <div class="group bg-white/95 hover:bg-white rounded-2xl p-4 sm:p-5 border transition-all duration-200 shadow-2xs ${
+                    item.completed 
+                    ? 'border-[#A8B9A7]/50 bg-[#F3EFE6]/40 checked' 
+                    : 'border-[#D8C9B7]/80 hover:border-[#294A3C]/40'
+                }">
+                    <div class="flex items-start gap-3.5 sm:gap-4">
+                        <!-- چک‌باکس بزرگ و نرم -->
+                        <button 
+                            onclick="toggleComplete(${item.id})"
+                            aria-label="تیک زدن ریلز"
+                            class="custom-checkbox w-7 h-7 sm:w-8 sm:h-8 rounded-xl border-2 border-[#A8B9A7] flex items-center justify-center shrink-0 mt-0.5 cursor-pointer bg-[#F3EFE6]/50 hover:border-[#294A3C]"
+                        >
+                            <svg class="w-4 h-4 sm:w-5 sm:h-5 text-[#F3EFE6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                        </button>
+
+                        <!-- محتوای اصلی ریلز -->
+                        <div class="flex-1 min-w-0">
+                            <div class="flex flex-wrap items-start justify-between gap-2">
+                                <h3 
+                                    onclick="openScriptModal(${item.id})"
+                                    class="item-title text-sm sm:text-base font-bold text-[#343A36] hover:text-[#294A3C] leading-snug cursor-pointer select-none"
+                                >
+                                    <span class="text-[#294A3C]/70 font-semibold ml-1">${toPersianDigits(item.id)}.</span>
+                                    ${item.title}
+                                </h3>
+
+                                <!-- انتخاب‌گر سریع تغییر وضعیت -->
+                                <select 
+                                    onchange="changeCategory(${item.id}, this.value)"
+                                    title="تغییر وضعیت ریلز"
+                                    class="text-[11px] font-medium px-2.5 py-1 rounded-lg border outline-none cursor-pointer transition ${badgeConfig[item.category].bg}"
+                                >
+                                    <option value="ready" ${item.category === 'ready' ? 'selected' : ''}>سناریو نهایی</option>
+                                    <option value="review" ${item.category === 'review' ? 'selected' : ''}>نیاز به تایید</option>
+                                    <option value="idea" ${item.category === 'idea' ? 'selected' : ''}>ایده خام</option>
+                                </select>
+                            </div>
+
+                            ${item.desc ? `
+                                <p class="text-xs sm:text-sm text-[#343A36]/75 mt-1.5 leading-relaxed">
+                                    ${item.desc}
+                                </p>
+                            ` : ''}
+
+                            <!-- نمایش یادداشت ذخیره شده (در صورت وجود) -->
+                            ${item.note && !isNoteOpen ? `
+                                <div onclick="toggleNoteBox(${item.id})" class="mt-2.5 inline-flex items-center gap-1.5 bg-[#F3EFE6] border border-[#D8C9B7] text-[#294A3C] text-xs px-3 py-1 rounded-lg cursor-pointer hover:bg-[#D8C9B7]/30 transition">
+                                    <span>📝</span>
+                                    <span>${item.note}</span>
+                                </div>
+                            ` : ''}
+
+                            <!-- نوار دکمه‌های پایین کارت: دکمه برجسته مشاهده سناریو + یادداشت سریع -->
+                            <div class="mt-3.5 pt-2.5 border-t border-[#F3EFE6] flex flex-wrap items-center justify-between gap-2.5">
+                                <button 
+                                    onclick="openScriptModal(${item.id})"
+                                    class="bg-[#294A3C] hover:bg-[#1f392e] text-[#F3EFE6] text-xs font-semibold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 shadow-2xs cursor-pointer"
+                                >
+                                    <span>📄</span>
+                                    <span>مشاهده و ویرایش سناریو</span>
+                                </button>
+
+                                <button 
+                                    onclick="toggleNoteBox(${item.id})"
+                                    class="text-[11px] text-[#294A3C]/80 hover:text-[#294A3C] bg-[#F3EFE6]/80 hover:bg-[#D8C9B7]/30 px-2.5 py-1.5 rounded-lg font-medium flex items-center gap-1 cursor-pointer transition"
+                                >
+                                    <span>${item.note ? '✏️ ویرایش یادداشت' : '+ یادداشت سریع'}</span>
+                                </button>
+                            </div>
+
+                            <!-- فرم بازشونده یادداشت -->
+                            ${isNoteOpen ? `
+                                <div class="mt-2.5 flex items-center gap-2">
+                                    <input 
+                                        type="text" 
+                                        id="note-input-${item.id}"
+                                        value="${item.note.replace(/"/g, '&quot;')}"
+                                        placeholder="مثلاً: با گوشی تست شد / نیاز به ادیت..."
+                                        onkeydown="if(event.key === 'Enter') saveNote(${item.id}, this.value)"
+                                        class="flex-1 bg-[#F3EFE6]/70 border border-[#A8B9A7] focus:border-[#294A3C] rounded-lg px-3 py-1.5 text-xs outline-none"
+                                    >
+                                    <button 
+                                        onclick="saveNote(${item.id}, document.getElementById('note-input-${item.id}').value)"
+                                        class="bg-[#294A3C] text-[#F3EFE6] text-xs px-3 py-1.5 rounded-lg font-medium cursor-pointer"
+                                    >
+                                        ثبت
+                                    </button>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // رندر کامل چک‌لیست
+        function renderChecklist() {
+            updateStatsAndFilters();
+
+            const container = document.getElementById('checklist-container');
+            const emptyState = document.getElementById('empty-state');
+
+            // فیلتر کردن آیتم‌ها بر اساس جستجو (در عنوان، توضیح، هوک، بدنه و یادداشت) و تب فعال
+            const filtered = reels.filter(item => {
+                const q = searchQuery.toLowerCase();
+                const matchesSearch = 
+                    item.title.toLowerCase().includes(q) ||
+                    (item.desc && item.desc.toLowerCase().includes(q)) ||
+                    (item.hook && item.hook.toLowerCase().includes(q)) ||
+                    (item.body && item.body.toLowerCase().includes(q)) ||
+                    (item.note && item.note.toLowerCase().includes(q));
+
+                if (!matchesSearch) return false;
+
+                if (currentFilter === 'all') return true;
+                if (currentFilter === 'completed') return item.completed;
+                if (currentFilter === 'remaining') return !item.completed;
+                return item.category === currentFilter;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            const categories = [
+                {
+                    key: 'ready',
+                    title: 'دسته ۱: سناریو نهایی و آماده ضبط',
+                    subtitle: 'متن، هوک و پلان‌های اجرایی نهایی شده و آماده فیلم‌برداری است'
+                },
+                {
+                    key: 'review',
+                    title: 'دسته ۲: متن آماده، نیاز به تایید نهایی و کارگردانی',
+                    subtitle: 'متن اولیه نوشته شده و نیاز به تایید نهایی دکتر دارد'
+                },
+                {
+                    key: 'idea',
+                    title: 'دسته ۳: بانک ایده و نکات کلیدی',
+                    subtitle: 'موضوعات ثبت‌شده به همراه نکات اصلی برای تبدیل به سناریو'
+                }
+            ];
+
+            let html = '';
+            categories.forEach(cat => {
+                const itemsInCat = filtered.filter(i => i.category === cat.key);
+                if (itemsInCat.length > 0) {
+                    const completedInCat = itemsInCat.filter(i => i.completed).length;
+                    html += `
+                        <section>
+                            <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-3 px-1 gap-1">
+                                <div>
+                                    <h2 class="text-base sm:text-lg font-bold text-[#294A3C] flex items-center gap-2">
+                                        <span class="w-1.5 h-5 bg-[#294A3C] rounded-full inline-block"></span>
+                                        ${cat.title}
+                                    </h2>
+                                    <p class="text-xs text-[#343A36]/65 mr-3.5 mt-0.5">${cat.subtitle}</p>
+                                </div>
+                                <span class="text-xs font-semibold text-[#294A3C] bg-[#A8B9A7]/25 px-2.5 py-1 rounded-lg self-start sm:self-auto">
+                                    ${toPersianDigits(completedInCat)} از ${toPersianDigits(itemsInCat.length)} ضبط‌شده
+                                </span>
+                            </div>
+                            <div class="space-y-3">
+                                ${itemsInCat.map(item => createReelCard(item)).join('')}
+                            </div>
+                        </section>
+                    `;
+                }
+            });
+
+            container.innerHTML = html;
+        }
+
+        // رویداد جستجو
+        document.getElementById('search-input').addEventListener('input', (e) => {
+            searchQuery = e.target.value.trim();
+            renderChecklist();
+        });
+
+        // توابع مودال افزودن ریلز جدید
+        function openAddModal() {
+            const modal = document.getElementById('add-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.getElementById('new-title').focus();
+        }
+
+        function closeAddModal() {
+            const modal = document.getElementById('add-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('add-form').reset();
+        }
+
+        function handleAddReel(e) {
+            e.preventDefault();
+            const title = document.getElementById('new-title').value.trim();
+            const desc = document.getElementById('new-desc').value.trim();
+            const category = document.getElementById('new-category').value;
+            const hook = document.getElementById('new-hook').value.trim();
+            const body = document.getElementById('new-body').value.trim();
+
+            if (!title) return;
+
+            const maxId = reels.reduce((max, r) => Math.max(max, r.id), 0);
+            reels.push({
+                id: maxId + 1,
+                category,
+                title,
+                desc,
+                hook,
+                body,
+                cta: '',
+                visual: '',
+                completed: false,
+                note: ''
+            });
+
+            saveData();
+            closeAddModal();
+            renderChecklist();
+            showToast('ریلز جدید به لیست اضافه شد');
+        }
+
+        // بستن مودال سناریو با کلید Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && activeModalReelId !== null) {
+                closeScriptModal();
+            }
+        });
+
+        // توابع مودال ریست
+        function openResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmResetTicks() {
+            reels.forEach(r => r.completed = false);
+            saveData();
+            closeResetModal();
+            renderChecklist();
+            showToast('تمام تیک‌ها ریست شدند');
+        }
+
+        // توابع حذف ریلز
+        function askDeleteCurrentReel() {
+            if (activeModalReelId === null) return;
+            const modal = document.getElementById('delete-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDeleteModal() {
+            const modal = document.getElementById('delete-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmDeleteReel() {
+            if (activeModalReelId === null) return;
+            reels = reels.filter(r => r.id !== activeModalReelId);
+            saveData();
+            closeDeleteModal();
+            closeScriptModal();
+            renderChecklist();
+            showToast('ریلز از لیست حذف شد 🗑️');
+        }
+
+        // توابع بکاپ و بازیابی JSON
+        function openBackupModal() {
+            const modal = document.getElementById('backup-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeBackupModal() {
+            const modal = document.getElementById('backup-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function exportBackupFile() {
+            const dataStr = JSON.stringify(reels, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `dr-rostami-reels-backup.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('فایل بکاپ دانلود شد ✓');
+        }
+
+        function importBackupFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (Array.isArray(imported)) {
+                        reels = imported;
+                        saveData();
+                        closeBackupModal();
+                        renderChecklist();
+                        showToast('اطلاعات با موفقیت بازیابی شد ✓');
+                    } else {
+                        showToast('فرمت فایل بکاپ معتبر نیست');
+                    }
+                } catch (err) {
+                    showToast('خطا در خواندن فایل بکاپ');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // راه‌اندازی اولیه
+        loadData();
+        renderChecklist();
+
+        // تنظیمات اختصاصی در صورت باز شدن داخل مینی‌اپ تلگرام
+        if (window.Telegram && window.Telegram.WebApp) {
+            const tg = window.Telegram.WebApp;
+            tg.ready();
+            tg.expand();
+            if (tg.setHeaderColor) tg.setHeaderColor('#294A3C');
+            if (tg.setBackgroundColor) tg.setBackgroundColor('#F3EFE6');
+        }
+    </script>
+</body>
+</html>
